@@ -7010,9 +7010,6 @@
         "WP_REST_Entity_Actions_Controller::get_required_capability": {
             "since": "7.2.0"
         },
-        "WP_REST_Entity_Actions_Controller::is_route_of_entity_items": {
-            "since": "7.2.0"
-        },
         "WP_REST_Entity_Actions_Controller::register_routes": {
             "since": "7.2.0"
         },
@@ -13039,12 +13036,6 @@
         },
         "_wp_dashboard_control_callback": {
             "since": "2.7.0"
-        },
-        "_wp_dashboard_has_received_comments": {
-            "since": "7.2.0"
-        },
-        "_wp_dashboard_on_this_day_date_query_clause": {
-            "since": "7.2.0"
         },
         "_wp_dashboard_recent_comments_row": {
             "since": "2.7.0"
@@ -22280,12 +22271,6 @@
             "deprecated": "3.8.0",
             "since": "2.5.0"
         },
-        "wp_dashboard_on_this_day": {
-            "since": "7.2.0"
-        },
-        "wp_dashboard_on_this_day_get_posts": {
-            "since": "7.2.0"
-        },
         "wp_dashboard_php_nag": {
             "since": "5.1.0"
         },
@@ -22316,9 +22301,6 @@
         },
         "wp_dashboard_recent_comments": {
             "since": "3.8.0"
-        },
-        "wp_dashboard_recent_comments_widget": {
-            "since": "7.2.0"
         },
         "wp_dashboard_recent_drafts": {
             "since": "2.7.0"
