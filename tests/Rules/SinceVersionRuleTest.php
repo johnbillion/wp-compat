@@ -118,6 +118,14 @@ class SinceVersionRuleTest extends \PHPStan\Testing\RuleTestCase {
 					null,
 					'WPCompat.parameterKeyNotAvailable.registermeta.args.label',
 				],
+				[
+					'WP_Block_Bindings_Registry::get_instance() is only available since WordPress version 6.5.0.',
+					87,
+				],
+				[
+					'WP_Block_Bindings_Registry::get_instance() is only available since WordPress version 6.5.0.',
+					92,
+				],
 			]
 		);
 	}
