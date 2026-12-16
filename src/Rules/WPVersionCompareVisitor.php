@@ -78,7 +78,7 @@ final class WPVersionCompareVisitor extends NodeVisitorAbstract {
 		}
 
 		if ( property_exists( $node, 'stmts' ) && is_array( $node->stmts ) ) {
-			$this->markStatementsAfterEarlyExit( $node->stmts );
+			$this->markStatementsAfterEarlyExit( $node->stmts, $node instanceof Node\Stmt\Namespace_ );
 		}
 
 		if ( $node instanceof Node\Expr\CallLike && $this->versionStack !== [] ) {
@@ -119,11 +119,15 @@ final class WPVersionCompareVisitor extends NodeVisitorAbstract {
 	/**
 	 * @param Node\Stmt[] $stmts
 	 */
-	private function markStatementsAfterEarlyExit( array $stmts ): void {
+	private function markStatementsAfterEarlyExit( array $stmts, bool $isFileScope ): void {
 		$version = null;
 
 		foreach ( $stmts as $stmt ) {
-			if ( $version !== null ) {
+			// PHP declares functions and classes at file scope when the file is compiled, so
+			// they exist and can be called from elsewhere even when the file returns early.
+			$isHoisted = $isFileScope && ( $stmt instanceof Node\Stmt\Function_ || $stmt instanceof Node\Stmt\ClassLike );
+
+			if ( $version !== null && ! $isHoisted ) {
 				self::markStatements( [ $stmt ], $version );
 			}
 
@@ -303,7 +307,6 @@ final class WPVersionCompareVisitor extends NodeVisitorAbstract {
 			return true;
 		}
 
-		// `WP_CLI::error()` exits unless its `$exit` argument is false.
 		if (
 			$expr instanceof Node\Expr\StaticCall
 			&& $expr->class instanceof Node\Name
@@ -311,11 +314,41 @@ final class WPVersionCompareVisitor extends NodeVisitorAbstract {
 			&& $expr->name instanceof Node\Identifier
 			&& $expr->name->toLowerString() === 'error'
 		) {
-			$args = $expr->getArgs();
+			return self::wpCliErrorExits( $expr );
+		}
 
-			return ! isset( $args[1] )
-				|| ! $args[1]->value instanceof Node\Expr\ConstFetch
-				|| $args[1]->value->name->toLowerString() !== 'false';
+		return false;
+	}
+
+	/**
+	 * `WP_CLI::error()` exits when its `$exit` argument is true or an integer of 1 or more.
+	 * Any value that can't be determined statically is treated as not exiting.
+	 */
+	private static function wpCliErrorExits( Node\Expr\StaticCall $call ): bool {
+		$exit = null;
+
+		foreach ( $call->getArgs() as $position => $arg ) {
+			if ( $arg->unpack ) {
+				return false;
+			}
+
+			if ( $arg->name !== null ? $arg->name->toLowerString() === 'exit' : $position === 1 ) {
+				$exit = $arg->value;
+				break;
+			}
+		}
+
+		if ( $exit === null ) {
+			return true;
+		}
+
+		if ( $exit instanceof Node\Expr\ConstFetch ) {
+			return $exit->name->toLowerString() === 'true';
+		}
+
+		// `LNumber` was renamed to `Int_` in php-parser 5, which PHPStan 2.x uses.
+		if ( $exit instanceof Node\Scalar && property_exists( $exit, 'value' ) && is_int( $exit->value ) ) {
+			return $exit->value >= 1;
 		}
 
 		return false;

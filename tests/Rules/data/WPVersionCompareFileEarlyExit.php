@@ -34,6 +34,11 @@ trait FailsInTrait {
 	}
 }
 
+// PHPStan only analyses trait methods in the context of a class that uses the trait
+class UsesFailsInTrait {
+	use FailsInTrait;
+}
+
 
 // ============= //
 // Passing usage //
