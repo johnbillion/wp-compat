@@ -23,8 +23,14 @@ final class ParameterAdditionMatcher {
 				continue;
 			}
 
+			// "Formalized the existing `...$args` parameter" means a parameter that was already
+			// accepted through func_get_args() was added to the signature, so it works on every version.
+			if ( preg_match( '/\bFormali[sz]ed\b/i', $sentence ) === 1 ) {
+				continue;
+			}
+
 			if (
-				preg_match( '/(?:Added|Introduced|Formalized|added)\s+.*' . $name . '.*(?:parameter|argument)/i', $sentence ) === 1 ||
+				preg_match( '/(?:Added|Introduced|added)\s+.*' . $name . '.*(?:parameter|argument)/i', $sentence ) === 1 ||
 				preg_match( '/' . $name . '.*(?:parameter|argument).*(?:added|introduced)/i', $sentence ) === 1 ||
 				preg_match( '/(?:The\s+)?' . $variable . '.*(?:parameter|argument)?\s+was\s+added/i', $sentence ) === 1
 			) {
