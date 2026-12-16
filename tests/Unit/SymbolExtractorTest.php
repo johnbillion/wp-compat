@@ -121,6 +121,16 @@ class SymbolExtractorTest extends TestCase {
 					],
 				],
 			],
+			// "Formalized the existing `...$args` parameter" means the parameter was moved into
+			// the signature, but extra arguments were already accepted via func_get_args().
+			'a function whose @since tag describes a formalized parameter' => [
+				'apply-filters.php',
+				[
+					'apply_filters' => [
+						'since' => '0.71',
+					],
+				],
+			],
 			// `$post_type` was added in 4.7.0, `$post` was not.
 			'a function with a parameter whose name is a prefix of another' => [
 				'get-page-templates.php',
