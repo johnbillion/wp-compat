@@ -406,7 +406,7 @@ final class SinceVersionRule implements Rule {
 
 		$since = $this->symbols[ $name ]['since'];
 
-		if ( version_compare( $since, $this->minVersion, '<=' ) ) {
+		if ( version_compare( $since, $this->getMinVersionFor( $node ), '<=' ) ) {
 			return $this->processParameterVersions( $name, $this->symbols[ $name ], $node, $scope );
 		}
 
@@ -438,7 +438,7 @@ final class SinceVersionRule implements Rule {
 
 		$since = $this->filters[ $filterName ]['since'];
 
-		if ( version_compare( $since, $this->minVersion, '<=' ) ) {
+		if ( version_compare( $since, $this->getMinVersionFor( $node ), '<=' ) ) {
 			return $this->processHookParameters( 'Filter', $filterName, $this->filters[ $filterName ], $node );
 		}
 
@@ -471,7 +471,7 @@ final class SinceVersionRule implements Rule {
 
 		$since = $this->actions[ $actionName ]['since'];
 
-		if ( version_compare( $since, $this->minVersion, '<=' ) ) {
+		if ( version_compare( $since, $this->getMinVersionFor( $node ), '<=' ) ) {
 			return $this->processHookParameters( 'Action', $actionName, $this->actions[ $actionName ], $node );
 		}
 
@@ -508,7 +508,7 @@ final class SinceVersionRule implements Rule {
 				continue;
 			}
 
-			if ( version_compare( $paramInfo['since'], $this->minVersion, '<=' ) ) {
+			if ( version_compare( $paramInfo['since'], $this->getMinVersionFor( $node ), '<=' ) ) {
 				continue;
 			}
 
@@ -686,7 +686,7 @@ final class SinceVersionRule implements Rule {
 	private function processMethodVersion( string $name, array $symbol, CallLike $node, Scope $scope ): array {
 		$since = $symbol['since'];
 
-		if ( version_compare( $since, $this->minVersion, '<=' ) ) {
+		if ( version_compare( $since, $this->getMinVersionFor( $node ), '<=' ) ) {
 			return $this->processParameterVersions( $name, $symbol, $node, $scope );
 		}
 
@@ -712,6 +712,7 @@ final class SinceVersionRule implements Rule {
 		}
 
 		$paramReflections = $this->getParameterReflections( $node, $scope );
+		$minVersion = $this->getMinVersionFor( $node );
 		$errors = [];
 
 		foreach ( $node->getArgs() as $index => $arg ) {
@@ -729,7 +730,7 @@ final class SinceVersionRule implements Rule {
 
 			$parameter = $symbol['parameters'][ $paramName ];
 
-			if ( isset( $parameter['since'] ) && version_compare( $parameter['since'], $this->minVersion, '>' ) ) {
+			if ( isset( $parameter['since'] ) && version_compare( $parameter['since'], $minVersion, '>' ) ) {
 				$message = sprintf(
 					'Parameter $%s of %s() is only available since %s version %s.',
 					$paramName,
@@ -757,7 +758,7 @@ final class SinceVersionRule implements Rule {
 				continue;
 			}
 
-			foreach ( $this->processParameterKeyVersions( $name, $paramName, $parameter['keys'], $arg, $scope ) as $error ) {
+			foreach ( $this->processParameterKeyVersions( $name, $paramName, $parameter['keys'], $arg, $scope, $minVersion ) as $error ) {
 				$errors[] = $error;
 			}
 		}
@@ -771,7 +772,7 @@ final class SinceVersionRule implements Rule {
 	 * @param array<string, array{since: string}> $keys
 	 * @return list<IdentifierRuleError>
 	 */
-	private function processParameterKeyVersions( string $name, string $paramName, array $keys, Arg $arg, Scope $scope ): array {
+	private function processParameterKeyVersions( string $name, string $paramName, array $keys, Arg $arg, Scope $scope, string $minVersion ): array {
 		$type = $scope->getType( $arg->value );
 
 		if ( ! $type->isArray()->yes() ) {
@@ -781,7 +782,7 @@ final class SinceVersionRule implements Rule {
 		$errors = [];
 
 		foreach ( $keys as $key => $keyInfo ) {
-			if ( version_compare( $keyInfo['since'], $this->minVersion, '<=' ) ) {
+			if ( version_compare( $keyInfo['since'], $minVersion, '<=' ) ) {
 				continue;
 			}
 
@@ -893,5 +894,20 @@ final class SinceVersionRule implements Rule {
 
 	public function getMinVersion(): string {
 		return $this->minVersion;
+	}
+
+	/**
+	 * Returns the minimum WordPress version for a call, taking `wp_version_compare()` guards into account.
+	 */
+	private function getMinVersionFor( Node $node ): string {
+		$guarded = $node->getAttribute( WPVersionCompareVisitor::ATTRIBUTE_NAME );
+
+		if ( ! is_string( $guarded ) ) {
+			return $this->minVersion;
+		}
+
+		$guarded = self::normaliseVersion( $guarded );
+
+		return version_compare( $guarded, $this->minVersion, '>' ) ? $guarded : $this->minVersion;
 	}
 }

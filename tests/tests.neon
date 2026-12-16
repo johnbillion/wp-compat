@@ -10,3 +10,8 @@ services:
 		class: WPCompat\PHPStan\Rules\MethodExistsVisitor
 		tags:
 			- phpstan.parser.richParserNodeVisitor
+
+	-
+		class: WPCompat\PHPStan\Rules\WPVersionCompareVisitor
+		tags:
+			- phpstan.parser.richParserNodeVisitor
