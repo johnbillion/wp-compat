@@ -92,6 +92,30 @@ if ( method_exists( 'WP_Block_Type_Registry', 'get_instance' ) ) {
 	$registry = WP_Block_Bindings_Registry::get_instance();
 }
 
+// Static method introduced in a subsequent major (6.5.0) called in the else branch of a check
+if ( method_exists( 'WP_Block_Bindings_Registry', 'get_instance' ) ) {
+	$registry = null;
+} else {
+	$registry = WP_Block_Bindings_Registry::get_instance();
+}
+
+// Static method introduced in a subsequent major (6.5.0) called in the elseif branch of a check
+if ( method_exists( 'WP_Block_Bindings_Registry', 'get_instance' ) ) {
+	$registry = null;
+} elseif ( wp_doing_ajax() ) {
+	$registry = WP_Block_Bindings_Registry::get_instance();
+}
+
+// Static method introduced in a subsequent major (6.5.0) guarded by a negated check
+if ( ! method_exists( 'WP_Block_Bindings_Registry', 'get_instance' ) ) {
+	$registry = WP_Block_Bindings_Registry::get_instance();
+}
+
+// Static method introduced in a subsequent major (6.5.0) guarded by one side of an || check
+if ( method_exists( 'WP_Block_Bindings_Registry', 'get_instance' ) || wp_doing_ajax() ) {
+	$registry = WP_Block_Bindings_Registry::get_instance();
+}
+
 
 // ============= //
 // Passing usage //
@@ -245,3 +269,23 @@ if ( method_exists( 'WP_Block_Bindings_Registry', 'get_instance' ) ) {
 } else {
 	$registry = null;
 }
+
+// Static method introduced in a subsequent major (6.5.0) correctly guarded by one side of an && check
+if ( method_exists( 'WP_Block_Bindings_Registry', 'get_instance' ) && wp_doing_ajax() ) {
+	$registry = WP_Block_Bindings_Registry::get_instance();
+}
+
+// Static method introduced in a subsequent major (6.5.0) correctly guarded and called within the condition
+if ( method_exists( 'WP_Block_Bindings_Registry', 'get_instance' ) && WP_Block_Bindings_Registry::get_instance() ) {
+	$registry = null;
+}
+
+// Static method introduced in a subsequent major (6.5.0) correctly guarded and called within a nested block
+if ( method_exists( 'WP_Block_Bindings_Registry', 'get_instance' ) ) {
+	if ( wp_doing_ajax() ) {
+		$registry = WP_Block_Bindings_Registry::get_instance();
+	}
+}
+
+// Static method introduced in a subsequent major (6.5.0) correctly guarded by a ternary
+$registry = method_exists( 'WP_Block_Bindings_Registry', 'get_instance' ) ? WP_Block_Bindings_Registry::get_instance() : null;
