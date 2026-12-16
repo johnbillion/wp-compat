@@ -49,6 +49,33 @@ function fails_with_non_exiting_error(): void {
 	get_template_hierarchy( 'foo' );
 }
 
+// Function introduced in 6.1.0 after a call to `WP_CLI::error()` with a variable `$exit` argument
+function fails_with_variable_exit_error( bool $exit ): void {
+	if ( Utils\wp_version_compare( '6.1', '<' ) ) {
+		WP_CLI::error( 'Requires WordPress 6.1.', $exit );
+	}
+
+	get_template_hierarchy( 'foo' );
+}
+
+// Function introduced in 6.1.0 after a call to `WP_CLI::error()` with an exit code of zero
+function fails_with_zero_exit_error(): void {
+	if ( Utils\wp_version_compare( '6.1', '<' ) ) {
+		WP_CLI::error( 'Requires WordPress 6.1.', 0 );
+	}
+
+	get_template_hierarchy( 'foo' );
+}
+
+// Function introduced in 6.1.0 after a call to `WP_CLI::error()` that doesn't exit, using named arguments
+function fails_with_named_non_exiting_error(): void {
+	if ( Utils\wp_version_compare( '6.1', '<' ) ) {
+		WP_CLI::error( exit: false, message: 'Requires WordPress 6.1.' );
+	}
+
+	get_template_hierarchy( 'foo' );
+}
+
 // Static method introduced in 6.5.0 guarded on an older version
 if ( Utils\wp_version_compare( '6.1', '>=' ) ) {
 	\WP_Block_Bindings_Registry::get_instance();
@@ -136,6 +163,15 @@ if ( Utils\wp_version_compare( '6.1', '>=' ) ) {
 function passes_after_error(): void {
 	if ( Utils\wp_version_compare( '6.1', '<' ) ) {
 		WP_CLI::error( 'Requires WordPress 6.1.' );
+	}
+
+	get_template_hierarchy( 'foo' );
+}
+
+// Function introduced in 6.1.0 after `WP_CLI::error()` with a non-zero exit code on older versions
+function passes_after_error_with_exit_code(): void {
+	if ( Utils\wp_version_compare( '6.1', '<' ) ) {
+		WP_CLI::error( 'Requires WordPress 6.1.', 2 );
 	}
 
 	get_template_hierarchy( 'foo' );

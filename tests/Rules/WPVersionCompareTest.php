@@ -49,12 +49,46 @@ class WPVersionCompareTest extends \PHPStan\Testing\RuleTestCase {
 					49,
 				],
 				[
+					'get_template_hierarchy() is only available since WordPress version 6.1.0.',
+					58,
+				],
+				[
+					'get_template_hierarchy() is only available since WordPress version 6.1.0.',
+					67,
+				],
+				[
+					'get_template_hierarchy() is only available since WordPress version 6.1.0.',
+					76,
+				],
+				[
 					'WP_Block_Bindings_Registry::get_instance() is only available since WordPress version 6.5.0.',
-					54,
+					81,
 				],
 				[
 					"Key \$args['label'] of register_meta() is only available since WordPress version 6.7.0.",
-					59,
+					86,
+				],
+			]
+		);
+	}
+
+	public function testFileEarlyExit(): void {
+		$this->analyse(
+			[
+				__DIR__ . '/data/WPVersionCompareFileEarlyExit.php',
+			],
+			[
+				[
+					'get_template_hierarchy() is only available since WordPress version 6.1.0.',
+					20,
+				],
+				[
+					'get_template_hierarchy() is only available since WordPress version 6.1.0.',
+					26,
+				],
+				[
+					'get_template_hierarchy() is only available since WordPress version 6.1.0.',
+					33,
 				],
 			]
 		);
