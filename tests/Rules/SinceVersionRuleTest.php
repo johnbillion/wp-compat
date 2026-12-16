@@ -126,6 +126,36 @@ class SinceVersionRuleTest extends \PHPStan\Testing\RuleTestCase {
 					'WP_Block_Bindings_Registry::get_instance() is only available since WordPress version 6.5.0.',
 					92,
 				],
+				[
+					'WP_Block_Bindings_Registry::get_instance() is only available since WordPress version 6.5.0.',
+					99,
+				],
+				[
+					'WP_Block_Bindings_Registry::get_instance() is only available since WordPress version 6.5.0.',
+					106,
+				],
+				[
+					'WP_Block_Bindings_Registry::get_instance() is only available since WordPress version 6.5.0.',
+					111,
+				],
+				[
+					'WP_Block_Bindings_Registry::get_instance() is only available since WordPress version 6.5.0.',
+					116,
+				],
+			]
+		);
+	}
+
+	public function testMethodExistsOutsideOfCondition(): void {
+		$this->analyse(
+			[
+				__DIR__ . '/data/MethodExistsOutsideOfCondition.php',
+			],
+			[
+				[
+					'WP_Block_Bindings_Registry::get_instance() is only available since WordPress version 6.5.0.',
+					5,
+				],
 			]
 		);
 	}
