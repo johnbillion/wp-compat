@@ -539,6 +539,10 @@ final class SinceVersionRule implements Rule {
 	}
 
 	private function isInMethodExists( CallLike $node, Scope $scope ): bool {
+		if ( $node instanceof StaticCall ) {
+			return $this->isStaticCallInMethodExists( $node, $scope );
+		}
+
 		if ( ! $node instanceof MethodCall ) {
 			return false;
 		}
@@ -569,6 +573,46 @@ final class SinceVersionRule implements Rule {
 				$objectOrClass instanceof Node\Scalar\String_
 				&& in_array( $objectOrClass->value, $classNames, true )
 			) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private function isStaticCallInMethodExists( StaticCall $node, Scope $scope ): bool {
+		if ( ! $node->class instanceof Name ) {
+			return false;
+		}
+
+		$methodName = self::getMethodName( $node );
+
+		$inMethodExists = $node->getAttribute( MethodExistsVisitor::ATTRIBUTE_NAME, [] );
+		if ( ! is_array( $inMethodExists ) ) {
+			return false;
+		}
+
+		$calledClass = strtolower( ltrim( $scope->resolveName( $node->class ), '\\' ) );
+
+		foreach ( $inMethodExists as [$objectOrClass, $method] ) {
+			if ( $methodName !== $method->value ) {
+				continue;
+			}
+
+			if ( $objectOrClass instanceof Node\Scalar\String_ ) {
+				$guardedClass = $objectOrClass->value;
+			} elseif (
+				$objectOrClass instanceof Node\Expr\ClassConstFetch
+				&& $objectOrClass->class instanceof Name
+				&& $objectOrClass->name instanceof Identifier
+				&& $objectOrClass->name->toLowerString() === 'class'
+			) {
+				$guardedClass = $scope->resolveName( $objectOrClass->class );
+			} else {
+				continue;
+			}
+
+			if ( strtolower( ltrim( $guardedClass, '\\' ) ) === $calledClass ) {
 				return true;
 			}
 		}

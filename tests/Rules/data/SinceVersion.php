@@ -82,6 +82,16 @@ $meta_args = [ 'type' => 'string' ];
 $meta_args['label'] = 'My meta key';
 register_meta( 'post', 'my_meta_key', $meta_args );
 
+// Static method introduced in a subsequent major (6.5.0) guarded by a check for a different method
+if ( method_exists( 'WP_Block_Bindings_Registry', 'get_registered' ) ) {
+	$registry = WP_Block_Bindings_Registry::get_instance();
+}
+
+// Static method introduced in a subsequent major (6.5.0) guarded by a check on a different class
+if ( method_exists( 'WP_Block_Type_Registry', 'get_instance' ) ) {
+	$registry = WP_Block_Bindings_Registry::get_instance();
+}
+
 
 // ============= //
 // Passing usage //
@@ -218,3 +228,20 @@ add_filter( 'pre_trash_post', 'custom_filter_callback', 10, 1 );
 
 // Action call without using parameter introduced in a subsequent major (6.4.0)
 add_action( '_wp_put_post_revision', 'custom_action_callback', 10, 1 );
+
+// Static method introduced in a subsequent major (6.5.0) correctly guarded
+if ( method_exists( 'WP_Block_Bindings_Registry', 'get_instance' ) ) {
+	$registry = WP_Block_Bindings_Registry::get_instance();
+}
+
+// Static method introduced in a subsequent major (6.5.0) correctly guarded using a class constant
+if ( method_exists( WP_Block_Bindings_Registry::class, 'get_instance' ) ) {
+	$registry = WP_Block_Bindings_Registry::get_instance();
+}
+
+// Static method introduced in a subsequent major (6.5.0) correctly guarded with an else branch
+if ( method_exists( 'WP_Block_Bindings_Registry', 'get_instance' ) ) {
+	$registry = WP_Block_Bindings_Registry::get_instance();
+} else {
+	$registry = null;
+}
